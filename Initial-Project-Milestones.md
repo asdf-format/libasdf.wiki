@@ -6,10 +6,10 @@ Define and implement a low-level API that provides support for:
 
 1. Reading the YAML and binary portions of an ASDF file
 2. Representing the YAML and binary blocks in structures familiar to a C programmer
-3. This API will not handle
-   a. Decompression of block data
-   b. Mapping of tags to custom objects
-   c. Validation
+3. This API will not handle:
+   1. Decompression of block data
+   2. Mapping of tags to custom objects
+   3. Validation
 
 This milestone will be reached when all reference files for the current ASDF standard (1.6.0) can be successfully read and contents mapped to C structures.
 
@@ -37,31 +37,31 @@ Prototype an extension API that allows external packages to hook into the C libr
 # Appendix A: Topics to consider
 
 1. Reading
-   a. Pure yaml file
-      i. Anchors and aliases
-      ii. Custom tags
-      iii. JSON Pointers
-   b. File with blocks
-   c. Streamed blocks
-   d. External blocks
+   1. Pure yaml file
+      1. Anchors and aliases
+      2. Custom tags
+      3. JSON Pointers
+   2. File with blocks
+   3. Streamed blocks
+   4. External blocks
 2. Block access
-   a. File pointer and offset
-   b. Memory map
-   c. Array of bytes
-   d. Shaped array of datatype defined in tree
+   1. File pointer and offset
+   2. Memory map
+   3. Array of bytes
+   4. Shaped array of datatype defined in tree
 3. Writing
 4. Schema Validation
 5. Extensions
-   a. Manifest discovery and processing
-   b. Custom schema discovery and processing
-   c. Tags
+   1. Manifest discovery and processing
+   2. Custom schema discovery and processing
+   3. Tags
 6. Compression
-   a. “Builtin” compression
-   b. Compression extensions
+   1. “Builtin” compression
+   2. Compression extensions
 7. API
-   a. HPC “friendly”
-   b. Integration with python and other languages (perhaps at various levels)
+   1. HPC “friendly”
+   2. Integration with python and other languages (perhaps at various levels)
 8. Version support
-   a. How far back should we support? Any version <=1.5.0 technically needs to fill defaults from the schema (which would require a schema parser, etc).
-   b. For reading?
-   c. For writing?
+   1. How far back should we support? Any version <=1.5.0 technically needs to fill defaults from the schema (which would require a schema parser, etc).
+   2. For reading?
+   3. For writing?
