@@ -1,5 +1,44 @@
 Semi-regular status updates on libasdf development progress
 
+# 2025-06-27
+
+## Block index support
+
+Status update for the week ending June 27: I have been on vacation and working only sporadically on libasdf the last two weeks.  However, we made progress in parsing the optional end-file block index, and using it to locate the start positions of blocks within files.  This complicates the code somewhat (which is why the Java ASDF library has not even implemented it yet, nor do I think either of the C++ libraries).  In fact, trying to implement it myself led to finding some shortcomings with the standard as to how this should be implemented--the very design of it actually has a bit of ambiguity involved.  Some discussion of these problems took place on [#3](https://github.com/asdf-format/libasdf/issues/3).  There are already discussions for the ASDF Standard v2.0 of overhauling the block index, and I think we need to continue those discussions and/or make some prototypes.
+
+My thinking falls along these lines:
+
+* Just as there is a binary block header, I believe there should also be a (small, fixed-size) block *footer*, which may duplicate some of the block header, but may also contain information not found in the header.  I'm thinking:
+
+  * The foooter must be aligned to some boundary to make searching for it simpler.  I would propose aligning it to a 4096 byte boundary.
+  * It could contain a magic string, the offset of the start of the block, the total size of the block, and a fixed-length checksum of the block data (TBD)
+  
+* Change the block index to be a binary block itself:
+
+  * Include a flag bit in the header that indicates that it is a block index
+  * It can still be found at the end of the file
+  * Having a predictable alignment on which we can expect to find a block *footer* can tell us predictably where to find the end of a block.  If the data at that offset looks like a valid block footer, then it can also tell us unambiguously where to find the block header as well, and hence whether that block represents a block index.
+
+No real advantage to having the block index in YAML.  As it is the binary portion of an ASDF file is *not* all "human readable" (e.g. block headers are binary as well).  At the time this was deemed a reasonably tradeoff--that the block headers serve more as hints to the software reading the data, than as structural interpretation of the data (as found in the human readable YAML tree).  The block index is in this same category.  It's entirely optional, and only serves as a hint to the software.  I don't recall why we decided to write it as YAML in the first place.  It only makes it more difficult and more ambiguous to parse.
+
+## Considering ASDF support in SourceXtractor++
+
+We discussed the possibility of adding native support for reading ASDF files in either the original SExtractor or in its successor SourceXtractor++.  The latter was deemed more likely to accept patches, and being built on a more modern code-base, more likely to be easily extended.
+
+After researching the code for each project I came to the same conclusion.  SourceXtractor++ is not *too* badly tied to FITS at least when it comes to reading image data.  There are some places that become more FITS-specific when it comes to reading or writing metadata to a file, but this could still be adapted to ASDF files.
+
+The trickiest part is WCS handling, as ASDF does not necessarily impose one single WCS format (one of its strengths).  But then any software that wants to read WCS data out of an ASDF file has to be able to recognize the WCS extension in use, and have code to integrate it.  Ideally this should be "easy" (one of the goals of the libasdf project is to make it relatively easy to implement reading of extension types as plugin libraries that can be included in other code).  Then it's a question of having a C or C++ library that actually implements the WCS transforms on the pixel data given the WCS information from the file.
+
+For an initial prototype the concern is reading images files for RST.  As I understand it it *is* using the GWCS schemas, but only a very limited subset of its features, so we may be able to start just with that subset that is simple enough to be understandable by wcslib.
+
+The SourceXtractor++ code is somewhat more FITS-specific here: 
+
+* There is a class called `WCS`, whose constructor assumes an instance of the `FitsImageSource` class.
+* There is a `FitsImageSource.getFitsHeaders` that essentially returns a FITS header as a string.
+* It initializes wcslib using the FITS headers directly.
+
+IIRC wcslib does not have to be used this way though, so this `WCS` class could be extended to support our hypothetical `AsdfImageSource`, with its own method to return WCS data that can initialize wcslib.
+
 # 2025-06-17
 
 With the merging of [PR #20](https://github.com/asdf-format/libasdf/pull/20) I think the most important work on "low-level" parsing of ASDF files is in good shape.  There is more work to be done on specific use cases, especially streaming I/O but that is a somewhat niche case, not of highest priority.  Remaining to do there is:
