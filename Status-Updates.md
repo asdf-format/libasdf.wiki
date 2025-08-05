@@ -1,5 +1,17 @@
 Semi-regular status updates on libasdf development progress
 
+# 2025-08-05
+
+Progress has slowed a bit in the last month due to vacations, but continues apace.  [Milestone 1](https://github.com/asdf-format/libasdf/wiki/Initial-Project-Milestones#milestone-1-low-level-read-only-api) can be broadly considered reached, with [Milestone 2](https://github.com/asdf-format/libasdf/wiki/Initial-Project-Milestones#milestone-1-low-level-read-only-api) in progress, especially with work on [issue #38](https://github.com/asdf-format/libasdf/issues/38), the first prototype of the extension registry system.
+
+This is working well, and some of the core ASDF schemas are already implemented, including `core/asdf`, `core/history_entry`, `core/extension_metadata`, and `core/software` with more to come soon.  The interface seems to be working well and will integrate well with future plans for external extension plug-ins ([issue #39](https://github.com/asdf-format/libasdf/issues/39)).
+
+The most complex schema to support is of course `ndarray`.  Work on this will start out as a minimal viable product, with the ability to get raw access to array data, as well as the metadata required to interpret it (only for N-D arrays of scalar values to start; more complex cases like record arrays will come later).
+
+The bare minimum required to understand the datatype and dimensions of an array will already be straightforward with the new extension interface.  This is the last bit needed to begin implementation of prototype ASDF support in SourceExtractor++ (documented in [issue #24](https://github.com/asdf-format/libasdf/issues/24)).
+
+Finally, as the library is nearly in a usable state (especially once `ndarray` support is added) we will begin some API documentation, especially for the high-level API, with example code (this is [issue #22](https://github.com/asdf-format/libasdf/issues/22)).  I'm a bit hesitant about this, however, as there is still some roughness around the edges when it comes to memory management.  Internally, the code is reasonably clear and consistent with no memory leaks that I'm aware of, but I would like to make it more user-friendly when it comes to memory management, with fewer cases where users of the library have to manually track memory allocations.  This is especially covered in [issue #34](https://github.com/asdf-format/libasdf/issues/34).
+
 # 2025-06-27
 
 ## Block index support
