@@ -6,7 +6,7 @@ We are back from vacation and up-and-running again.  A prototype implementation 
 
 This required some refactoring of SE++ to abstract file reading a bit more, specifically more agnosticism towards the underlying file type when opening image files for reading.
 
-There are still some FITS-specific bits.  Namely reading metadata out of the FITS headers used by SourceXtractor.  Particularly things like the `GAIN`, `FLXSCALE` and `SATURATE` keywords understood by SE.  We would need to define an ASDF-specific convention for this as well.  Perhaps as keywords on the `ndarray` object in the ASDF tree.
+There are still some FITS-specific bits.  Namely reading metadata out of the FITS headers used by SourceXtractor.  Particularly things like the `GAIN`, `FLXSCALE` and `SATURATE` keywords understood by SE.  We would need to define an ASDF-specific convention for this as well.  Perhaps as keywords on the `ndarray` object in the ASDF tree.  These values can also be passed in from the configuration file so they do not strictly have to come from the image file itself, though I think it's used fairly commonly.  Not sure.
 
 Next steps will include extending support for ASDF files in other parts of the SE++ code which should now be straightforward, then looking into reading basic WCS...
 
