@@ -1,5 +1,15 @@
 Semi-regular status updates on libasdf development progress
 
+# 2025-09-15
+
+We are back from vacation and up-and-running again.  A prototype implementation of ASDF (read-only) support in SourceXtractor++ is now starting to work--detection images can be read from ASDF files.
+
+This required some refactoring of SE++ to abstract file reading a bit more, specifically more agnosticism towards the underlying file type when opening image files for reading.
+
+There are still some FITS-specific bits.  Namely reading metadata out of the FITS headers used by SourceXtractor.  Particularly things like the `GAIN`, `FLXSCALE` and `SATURATE` keywords understood by SE.  We would need to define an ASDF-specific convention for this as well.  Perhaps as keywords on the `ndarray` object in the ASDF tree.
+
+Next steps will include extending support for ASDF files in other parts of the SE++ code which should now be straightforward, then looking into reading basic WCS...
+
 # 2025-08-05
 
 Progress has slowed a bit in the last month due to vacations, but continues apace.  [Milestone 1](https://github.com/asdf-format/libasdf/wiki/Initial-Project-Milestones#milestone-1-low-level-read-only-api) can be broadly considered reached, with [Milestone 2](https://github.com/asdf-format/libasdf/wiki/Initial-Project-Milestones#milestone-1-low-level-read-only-api) in progress, especially with work on [issue #38](https://github.com/asdf-format/libasdf/issues/38), the first prototype of the extension registry system.
