@@ -1,5 +1,25 @@
 Semi-regular status updates on libasdf development progress
 
+# 2025-10-10
+
+Progress has continued on ASDF read support in SourceXtractor++.  All parts of the code that can read array data out of FITS files
+can now equivalently be read out of ASDF files, though it will be useful to get some real-world feedback on its use (WCS in ASDF is
+still not yet supported though, but more on that briefly).
+
+I wrote some basic instructions on using SE++ with ASDF here: https://github.com/embray/SourceXtractorPlusPlus/wiki/Example-usage
+
+One interesting feature of SE++ which I have not explored much yet is its Python-based configuration system: That is, in addition to simple flat config files, it can also be configured using an arbitrarily complex Python script for more complicated and dynamic processing pipelines.  This includes a Python package (built into SE++) that contains some utilities that users can use for their configuration scripts.  The Python code is then read directly by SE++ (through its built-in Python interpreter).  My work includes some provisional code for working with ASDF files in this environment as well, though further work is needed on the Python interface side for this to truly work.  We'll also need to add new config settings for ASDF--for example instead of "HDU numbers" one wants to reference a YAML path within an ASDF file for the data arrays.  We will also need a config setting for where to look in an ASDF file for WCS info.
+
+We will punt on that work for now pending further feedback from users in the mission office.
+
+As for WCS support I made progress on that this week, implementing C native data structure for *small pieces* of the GWCS specification--just enough to read a WCS with the [fitswcs_imaging](https://github.com/embray/asdf-wcs-schemas/blob/main/resources/schemas/stsci.edu/gwcs/fitswcs_imaging-1.0.0.yaml) transform from pixel to celestial coordinates.
+
+It turns out that while not technically challenging, it is *very* time consuming to manually write code wrapping all of the GWCS specification, especially when one gets into the transforms.  And here we're not even talking about actually implementing the GWCS transforms themselves--I refer simply to reading the steps, the frames, the transforms, etc. out of YAML and into easier to work with C native data structures.
+
+If we do continue down this path in the future it will probably make sense to turn to some meta-programming to to generate code from the JSON Schemas.  I think this would be quite doable actually.
+
+But in the meantime I will continue implementing just the fitswcs_imaging transform.  I'm not convinced yet for the first pass it will really be necessary to implement full data structures for all the possible projection transforms--just to be able to map, e.g. gnomonic -> TAN etc. and not worry too much about things like the input and output names.  It seems to me the easiest way to go then is to convert these to the corresponding FITS CTYPEi header values like `RA---TAN` to put in the `wcsprm`. This still looks to get a *little* more complicated than I initially thought but I think I can get a working test case by next week.
+
 # 2025-09-15
 
 We are back from vacation and up-and-running again.  A prototype implementation of ASDF (read-only) support in SourceXtractor++ is now starting to work--detection images can be read from ASDF files.
